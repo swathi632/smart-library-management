@@ -1,0 +1,278 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Library System - KLU Campus Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @keyframes panZoom {
+            0% { transform: scale(1) translate(0, 0); }
+            50% { transform: scale(1.10) translate(-1.5%, -1.5%); }
+            100% { transform: scale(1) translate(0, 0); }
+        }
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-8px) rotate(2deg); }
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 10px 30px rgba(59, 130, 246, 0.2); }
+            50% { box-shadow: 0 15px 45px rgba(59, 130, 246, 0.4); }
+        }
+        .bg-pan-anim {
+            animation: panZoom 16s infinite ease-in-out;
+        }
+        .float-anim {
+            animation: floatSlow 4s infinite ease-in-out;
+        }
+        .glow-box {
+            animation: pulseGlow 3s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col justify-between relative overflow-x-hidden selection:bg-blue-600 selection:text-white">
+
+    <!-- Dynamic Animated Background Slideshow (High Color & Low Transparency for Clear View) -->
+    <div id="bgSlideContainer" class="absolute inset-0 z-0 overflow-hidden">
+        <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=1920&q=80')] bg-cover bg-center bg-pan-anim transition-opacity duration-1000" id="slide1"></div>
+        <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1568667256549-094345857637?auto=format&fit=crop&w=1920&q=80')] bg-cover bg-center bg-pan-anim transition-opacity duration-1000 opacity-0" id="slide2"></div>
+        <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1481627834876-b7833e8f5570?auto=format&fit=crop&w=1920&q=80')] bg-cover bg-center bg-pan-anim transition-opacity duration-1000 opacity-0" id="slide3"></div>
+        
+        <!-- Very Light Overlay so background images remain colorful and clearly visible -->
+        <div class="absolute inset-0 bg-white/40 backdrop-blur-[1px]"></div>
+    </div>
+
+    <!-- Floating Animated Background Decorative Icons -->
+    <div class="absolute inset-0 z-0 pointer-events-none overflow-hidden">
+        <div class="absolute top-20 left-10 text-blue-600/20 text-6xl float-anim"><i class="fa-solid fa-book"></i></div>
+        <div class="absolute bottom-32 right-16 text-purple-600/20 text-7xl float-anim" style="animation-delay: 1.5s;"><i class="fa-solid fa-graduation-cap"></i></div>
+        <div class="absolute top-1/2 right-1/4 text-amber-600/20 text-5xl float-anim" style="animation-delay: 2.5s;"><i class="fa-solid fa-laptop-code"></i></div>
+    </div>
+
+    <!-- Top Navigation Bar -->
+    <header class="relative z-10 bg-white/90 backdrop-blur-xl border-b border-slate-200 shadow-sm">
+        <div class="container mx-auto px-8 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-4">
+                <div class="bg-gradient-to-tr from-blue-600 to-indigo-600 text-white p-3 rounded-2xl shadow-md shadow-blue-600/30 float-anim">
+                    <i class="fa-solid fa-book-bookmark text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-black tracking-wide text-slate-900 flex items-center space-x-3">
+                        <span>Smart Library</span>
+                        <span class="text-[10px] bg-blue-100 text-blue-700 px-2 py-0.5 rounded-lg font-mono font-bold border border-blue-200">SYSTEM v2.0</span>
+                    </h1>
+                    <p class="text-xs text-slate-500 font-semibold tracking-wider">Digital Resource Circulation & Research Hub</p>
+                </div>
+            </div>
+            
+            <div class="hidden md:flex items-center space-x-2 bg-emerald-50 border border-emerald-200 text-emerald-700 px-3.5 py-1.5 rounded-xl text-xs font-bold shadow-inner">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping mr-1"></span>
+                <span>Live RFID & DB Connected</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Section -->
+    <main class="relative z-10 container mx-auto px-8 py-10 flex-grow grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        
+        <!-- Left Side: Hero Text & High-Highlight Access Buttons (7 Cols) -->
+        <div class="lg:col-span-7 space-y-8">
+            
+            <div class="space-y-4 bg-white/90 border border-slate-200 p-8 rounded-3xl shadow-xl backdrop-blur-2xl glow-box">
+                <span class="inline-flex items-center space-x-2 bg-amber-100 text-amber-800 border border-amber-300 font-black text-xs px-3.5 py-1 rounded-full shadow-sm">
+                    <i class="fa-solid fa-bolt text-amber-600 animate-bounce"></i>
+                    <span>CAMPUS DIGITAL KNOWLEDGE PORTAL</span>
+                </span>
+                <h2 class="text-4xl md:text-5xl font-black text-slate-900 leading-tight tracking-tight">
+                    Welcome to <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600">Smart Library</span> System
+                </h2>
+                <p class="text-sm md:text-base text-slate-700 leading-relaxed font-medium">
+                    Experience lightning-fast physical textbook management, research thesis tracking, lab manuals classification, instant ID scanning, and automated overdue fines (₹5/day).
+                </p>
+            </div>
+
+            <!-- Portal Access Cards with Glowing Hover Effects -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                
+                <!-- Student Portal Card -->
+                <div class="bg-white/95 border border-slate-200 hover:border-blue-500 rounded-3xl p-7 shadow-xl transition-all duration-300 hover:scale-[1.03] flex flex-col justify-between backdrop-blur-xl group relative overflow-hidden">
+                    <div class="absolute -right-10 -bottom-10 w-32 h-32 bg-blue-500/10 rounded-full blur-2xl group-hover:bg-blue-500/20 transition duration-500"></div>
+                    <div>
+                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center text-2xl mb-5 shadow-md shadow-blue-600/30 group-hover:rotate-12 transition duration-300">
+                            <i class="fa-solid fa-user-graduate"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-900 mb-2">Student Portal</h3>
+                        <p class="text-xs md:text-sm text-slate-600 mb-6 leading-relaxed font-medium">
+                            Search inventory catalog, view exact rack locations, check active borrowed books, and join waiting list queues.
+                        </p>
+                    </div>
+                    <button type="button" onclick="openStudentAuthModal()" class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-extrabold py-3.5 px-6 rounded-2xl text-sm transition shadow-lg shadow-blue-600/30 flex items-center justify-center space-x-3 cursor-pointer group-hover:translate-y-[-2px]">
+                        <i class="fa-solid fa-right-to-bracket"></i>
+                        <span>Student Login</span>
+                    </button>
+                </div>
+
+                <!-- Librarian Admin Card -->
+                <div class="bg-white/95 border border-slate-200 hover:border-purple-500 rounded-3xl p-7 shadow-xl transition-all duration-300 hover:scale-[1.03] flex flex-col justify-between backdrop-blur-xl group relative overflow-hidden">
+                    <div class="absolute -right-10 -bottom-10 w-32 h-32 bg-purple-500/10 rounded-full blur-2xl group-hover:bg-purple-500/20 transition duration-500"></div>
+                    <div>
+                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-purple-600 to-pink-600 text-white flex items-center justify-center text-2xl mb-5 shadow-md shadow-purple-600/30 group-hover:rotate-12 transition duration-300">
+                            <i class="fa-solid fa-user-shield"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-900 mb-2">Librarian Admin</h3>
+                        <p class="text-xs md:text-sm text-slate-600 mb-6 leading-relaxed font-medium">
+                            Authorized control: Bulk CSV imports, ID card scanner issue system, rack capacity tracking, and fine management.
+                        </p>
+                    </div>
+                    <a href="/librarian" class="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-extrabold py-3.5 px-6 rounded-2xl text-sm transition shadow-lg shadow-purple-600/30 flex items-center justify-center space-x-3 text-center block cursor-pointer group-hover:translate-y-[-2px]">
+                        <i class="fa-solid fa-lock"></i>
+                        <span>Admin Access Panel</span>
+                    </a>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Right Side: Library Rules & Regulations Card (5 Cols) -->
+        <div class="lg:col-span-5 bg-white/95 border border-slate-200 hover:border-slate-300 rounded-3xl p-8 shadow-xl space-y-6 backdrop-blur-2xl transition duration-300">
+            <div class="flex items-center space-x-4 border-b border-slate-200 pb-5">
+                <div class="bg-gradient-to-tr from-amber-500 to-orange-500 text-slate-950 p-3 rounded-2xl shadow-md float-anim">
+                    <i class="fa-solid fa-gavel text-xl"></i>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold text-slate-900">Library Code & Regulations</h3>
+                    <p class="text-xs text-amber-600 font-bold">Strict adherence mandatory for all campus members</p>
+                </div>
+            </div>
+
+            <!-- Rules List -->
+            <ul class="space-y-3.5 text-xs md:text-sm text-slate-700">
+                <li class="flex items-start space-x-3 bg-slate-50 p-4 rounded-2xl border border-slate-200 hover:border-blue-400 transition duration-300">
+                    <i class="fa-solid fa-clock text-blue-600 text-base mt-0.5"></i>
+                    <div>
+                        <strong class="text-slate-900 block font-bold text-sm mb-0.5">Standard Borrowing Duration:</strong>
+                        Books can be issued for a maximum of <strong class="text-blue-700 font-bold">14 consecutive days</strong> per transaction.
+                    </div>
+                </li>
+
+                <li class="flex items-start space-x-3 bg-slate-50 p-4 rounded-2xl border border-slate-200 hover:border-rose-400 transition duration-300">
+                    <i class="fa-solid fa-indian-rupee-sign text-rose-600 text-base mt-0.5"></i>
+                    <div>
+                        <strong class="text-slate-900 block font-bold text-sm mb-0.5">Overdue Penalty Rate:</strong>
+                        A mandatory fine of <strong class="text-rose-600 font-black">₹5.00 per day</strong> will be levied automatically for unreturned items beyond the due date.
+                    </div>
+                </li>
+
+                <li class="flex items-start space-x-3 bg-slate-50 p-4 rounded-2xl border border-slate-200 hover:border-emerald-400 transition duration-300">
+                    <i class="fa-solid fa-layer-group text-emerald-600 text-base mt-0.5"></i>
+                    <div>
+                        <strong class="text-slate-900 block font-bold text-sm mb-0.5">Maximum Checkout Limits:</strong>
+                        Students can hold up to <strong class="text-emerald-700 font-bold">3 books or thesis</strong> simultaneously in active status.
+                    </div>
+                </li>
+
+                <li class="flex items-start space-x-3 bg-slate-50 p-4 rounded-2xl border border-slate-200 hover:border-amber-400 transition duration-300">
+                    <i class="fa-solid fa-bell text-amber-600 text-base mt-0.5"></i>
+                    <div>
+                        <strong class="text-slate-900 block font-bold text-sm mb-0.5">Waitlist & Broadcast Queue:</strong>
+                        When an item is out of stock, join the waiting list. Restocking triggers instant broadcast notifications.
+                    </div>
+                </li>
+            </ul>
+
+            <div class="text-xs text-slate-700 bg-blue-50/80 p-4 rounded-2xl text-center border border-blue-200 font-semibold">
+                <i class="fa-solid fa-circle-info text-blue-600 mr-1.5"></i>
+                For damaged or lost physical assets, campus replacement charges apply.
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Student Auth Modal Popup -->
+    <div id="studentModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-md z-50 flex items-center justify-center hidden transition-all duration-300">
+        <div class="bg-white border border-slate-200 rounded-3xl p-8 max-w-md w-full mx-4 shadow-2xl relative glow-box">
+            <button type="button" onclick="closeStudentAuthModal()" class="absolute top-5 right-5 text-slate-400 hover:text-slate-700 text-xl cursor-pointer">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white mx-auto flex items-center justify-center text-2xl mb-4 shadow-md shadow-blue-600/30 float-anim">
+                    <i class="fa-solid fa-id-card"></i>
+                </div>
+                <h3 class="text-2xl font-extrabold text-slate-900">Student Authentication</h3>
+                <p class="text-xs text-slate-500 mt-1">Enter your Register Number or Student ID to view your customized dashboard</p>
+            </div>
+
+            <form onsubmit="handleStudentLogin(event)" class="space-y-5">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Student Register No. / ID</label>
+                    <input type="text" id="modalStudentId" placeholder="e.g. STD101 or 2026DS001" required 
+                        class="w-full bg-slate-50 border border-slate-300 rounded-2xl px-4 py-3.5 text-base text-slate-900 focus:outline-none focus:border-blue-600 font-mono font-bold transition">
+                </div>
+                <button type="submit" class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-extrabold py-3.5 px-6 rounded-2xl text-base transition shadow-lg shadow-blue-600/30 flex items-center justify-center space-x-2 cursor-pointer">
+                    <span>Access My Dashboard</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="relative z-10 bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500 font-medium">
+        <p>Smart Library System &bull; FastAPI + MongoDB Infrastructure &bull; Campus Knowledge Hub</p>
+    </footer>
+
+    <!-- Scripts for Image Slideshow & Modals -->
+    <script>
+        let currentSlide = 1;
+        setInterval(() => {
+            let s1 = document.getElementById('slide1');
+            let s2 = document.getElementById('slide2');
+            let s3 = document.getElementById('slide3');
+
+            if(currentSlide === 1) {
+                s1.classList.add('opacity-0');
+                s2.classList.remove('opacity-0');
+                currentSlide = 2;
+            } else if(currentSlide === 2) {
+                s2.classList.add('opacity-0');
+                s3.classList.remove('opacity-0');
+                currentSlide = 3;
+            } else {
+                s3.classList.add('opacity-0');
+                s1.classList.remove('opacity-0');
+                currentSlide = 1;
+            }
+        }, 6000);
+
+        function openStudentAuthModal() {
+            const modal = document.getElementById('studentModal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                const input = document.getElementById('modalStudentId');
+                if (input) input.focus();
+            }
+        }
+
+        function closeStudentAuthModal() {
+            const modal = document.getElementById('studentModal');
+            if (modal) {
+                modal.classList.add('hidden');
+            }
+        }
+
+        function handleStudentLogin(event) {
+            event.preventDefault();
+            let studentId = document.getElementById('modalStudentId').value.trim();
+            if (studentId) {
+                window.location.href = `/student?student_id=${encodeURIComponent(studentId)}`;
+            } else {
+                alert("Please enter a valid Student ID!");
+            }
+        }
+    </script>
+</body>
+</html>

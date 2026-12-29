@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Librarian Dashboard - KLU Smart Library</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-slate-100 font-sans leading-normal tracking-normal text-slate-800 text-base">
+
+    <!-- Navbar -->
+    <nav class="bg-slate-900 text-white p-5 shadow-md sticky top-0 z-30">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="bg-purple-600 p-2.5 rounded-xl text-white">
+                    <i class="fa-solid fa-user-shield text-xl"></i>
+                </div>
+                <h1 class="text-xl font-extrabold tracking-wide">KLU Library Management & Analytics Hub</h1>
+            </div>
+            <a href="/" class="bg-rose-600 hover:bg-rose-700 text-white px-5 py-2.5 rounded-xl text-sm font-bold transition flex items-center space-x-2">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </nav>
+
+    <div class="container mx-auto p-6 space-y-8">
+
+        <!-- 5 ACTION BUTTONS HEADER BAR -->
+        <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200">
+            <div class="flex justify-between items-center mb-3">
+                <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">Librarian Quick Action Hub</h2>
+                <button onclick="refreshAllDashboardData()" title="Refresh Dashboard Data" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center space-x-1.5 cursor-pointer">
+                    <i class="fa-solid fa-arrows-rotate"></i><span>Refresh All</span>
+                </button>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+
+                <button onclick="openCatalogModal()" class="bg-gradient-to-r from-purple-600 to-indigo-600 hover:scale-[1.02] transition text-white p-4 rounded-2xl shadow flex items-center space-x-3 cursor-pointer">
+                    <div class="bg-white/20 p-2.5 rounded-xl text-lg"><i class="fa-solid fa-book-bookmark"></i></div>
+                    <div class="text-left">
+                        <span class="text-[10px] uppercase font-bold opacity-80 block">View</span>
+                        <span class="text-xs font-black">Catalog View</span>
+                    </div>
+                </button>
+
+                <button onclick="openAnalyticsModal()" class="bg-gradient-to-r from-blue-600 to-indigo-700 hover:scale-[1.02] transition text-white p-4 rounded-2xl shadow flex items-center space-x-3 cursor-pointer">
+                    <div class="bg-white/20 p-2.5 rounded-xl text-lg"><i class="fa-solid fa-chart-line"></i></div>
+                    <div class="text-left">
+                        <span class="text-[10px] uppercase font-bold opacity-80 block">Metrics</span>
+                        <span class="text-xs font-black">Analytic View</span>
+                    </div>
+                </button>
+
+                <button onclick="openManualModal()" class="bg-gradient-to-r from-indigo-600 to-blue-600 hover:scale-[1.02] transition text-white p-4 rounded-2xl shadow flex items-center space-x-3 cursor-pointer">
+                    <div class="bg-white/20 p-2.5 rounded-xl text-lg"><i class="fa-solid fa-plus"></i></div>
+                    <div class="text-left">
+                        <span class="text-[10px] uppercase font-bold opacity-80 block">Create</span>
+                        <span class="text-xs font-black">Book Add</span>
+                    </div>
+                </button>
+
+                <button onclick="openCsvModal()" class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:scale-[1.02] transition text-white p-4 rounded-2xl shadow flex items-center space-x-3 cursor-pointer">
+                    <div class="bg-white/20 p-2.5 rounded-xl text-lg"><i class="fa-solid fa-file-csv"></i></div>
+                    <div class="text-left">
+                        <span class="text-[10px] uppercase font-bold opacity-80 block">Bulk</span>
+                        <span class="text-xs font-black">CSV File Upload</span>
+                    </div>
+                </button>
+
+                <button onclick="openFineModal()" class="bg-gradient-to-r from-amber-500 to-orange-600 hover:scale-[1.02] transition text-white p-4 rounded-2xl shadow flex items-center space-x-3 cursor-pointer">
+                    <div class="bg-white/20 p-2.5 rounded-xl text-lg"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+                    <div class="text-left">
+                        <span class="text-[10px] uppercase font-bold opacity-80 block">Dues</span>
+                        <span class="text-xs font-black">Fine Dues</span>
+                    </div>
+                </button>
+
+            </div>
+        </div>
+
+        <!-- MAIN LAYOUT: Left Side Large Portals (Issue/Return) | Right Side Medium Racks & Search -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+            <!-- LEFT 7 COLS: Large Issue & Return Portals with QR Scanning -->
+            <div class="lg:col-span-7 space-y-6">
+
+                <!-- Book Issue Portal -->
+                <div class="bg-white p-8 rounded-3xl shadow-sm border border-slate-200 space-y-5">
+                    <div class="flex items-center space-x-3 border-b pb-3">
+                        <div class="bg-blue-100 text-blue-600 p-3 rounded-2xl"><i class="fa-solid fa-qrcode text-xl"></i></div>
+                        <div>
+                            <h2 class="text-lg font-bold text-slate-900">QR Code Book Issue Portal</h2>
+                            <p class="text-xs text-slate-500">Search in-stock catalog or select available books to issue</p>
+                        </div>
+                    </div>
+
+                    <form id="issueForm" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Search & Select Available Book</label>
+                            <input type="text" id="bookSearchEngine" placeholder="Type title to search available books..." oninput="filterIssueDropdown(this.value)" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-sm font-medium">
+                            <select id="bookSelectDropdown" onchange="selectBookFromDropdown(this.value)" class="w-full mt-2 border border-slate-300 rounded-xl p-3 text-sm font-semibold bg-blue-50/50 text-blue-900" required>
+                                <option value="">-- Select In-Stock Book --</option>
+                            </select>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Resource ID / QR Code</label>
+                                <input type="text" id="scanQrInput" name="resource_id" placeholder="Selected resource ID..." required readonly class="w-full bg-slate-100 border border-slate-300 rounded-xl p-3 text-sm font-mono font-bold text-indigo-700">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Student ID / Reg No.</label>
+                                <input type="text" name="student_id" placeholder="e.g. STD101" required class="w-full border rounded-xl p-3 text-sm font-mono font-bold">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Department</label>
+                                <input type="text" name="department" value="CSE" required class="w-full border rounded-xl p-3 text-sm font-bold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Due Date (14 Days Auto)</label>
+                                <input type="date" id="issueDueDateInput" name="custom_due_date" class="w-full border rounded-xl p-3 text-sm font-mono font-bold">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-extrabold py-3.5 rounded-xl text-sm transition shadow-md cursor-pointer">
+                            Issue Book & Confirm
+                        </button>
+                    </form>
+                </div>
+
+                <!-- QR Code Scan Return Portal -->
+                <div class="bg-white p-8 rounded-3xl shadow-sm border border-slate-200 space-y-5">
+                    <div class="flex items-center space-x-3 border-b pb-3">
+                        <div class="bg-amber-100 text-amber-600 p-3 rounded-2xl"><i class="fa-solid fa-rotate-left text-xl"></i></div>
+                        <div>
+                            <h2 class="text-lg font-bold text-slate-900">QR Code Scan Return Portal</h2>
+                            <p class="text-xs text-slate-500">Scan book QR code or Circulation ID for instant return & fine calculation</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <label class="block text-xs font-bold text-slate-700 uppercase">Scan QR Code / Circulation ID</label>
+                        <div class="flex gap-3">
+                            <input type="text" id="returnScanInput" placeholder="Scan or enter QR code / Circulation ID..." class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3.5 text-sm font-mono font-bold focus:ring-2 focus:ring-amber-500">
+                            <button onclick="initiateReturnScan()" class="bg-amber-600 hover:bg-amber-700 text-white font-extrabold px-6 py-3.5 rounded-xl text-xs transition shrink-0 cursor-pointer shadow">
+                                Scan & Verify
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 border rounded-2xl p-4 text-xs text-slate-600 space-y-1">
+                        <p class="font-bold text-slate-800"><i class="fa-solid fa-circle-info text-amber-600 mr-1"></i> Return Policy:</p>
+                        <p>Automatic fine calculation of ₹5 per overdue day is enforced during QR scan return.</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- RIGHT 5 COLS: Medium Size Rack Overview & Search Engine -->
+            <div class="lg:col-span-5 bg-white p-6 rounded-3xl shadow-sm border border-slate-200 space-y-5 sticky top-24">
+                <div class="flex justify-between items-center border-b pb-3">
+                    <div>
+                        <h2 class="text-base font-extrabold text-slate-900 flex items-center space-x-2">
+                            <i class="fa-solid fa-warehouse text-purple-600"></i>
+                            <span>Racks Overview & Search</span>
+                        </h2>
+                        <p class="text-xs text-slate-500">Medium shelf view & capacity limits</p>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <button onclick="loadCatalogAndDropdown()" title="Refresh Racks" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer">
+                            <i class="fa-solid fa-arrows-rotate"></i>
+                        </button>
+                        <button onclick="openAddRackModal()" class="bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold px-3 py-2 rounded-xl shadow transition flex items-center space-x-1 cursor-pointer">
+                            <i class="fa-solid fa-plus"></i><span>Add</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <input type="text" id="rackSearchEngine" placeholder="Search racks or codes..." oninput="filterRackOverview(this.value)" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-xs focus:ring-2 focus:ring-purple-500 font-medium">
+                </div>
+
+                <div id="rackOverviewContainer" class="space-y-3 max-h-[600px] overflow-y-auto pr-1">
+                    <p class="text-xs text-slate-400 text-center py-4">Loading racks...</p>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- SECTION 4: Active Circulation Tracking Table -->
+        <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-lg font-bold text-slate-900">Active Issued Books & Live Overdue Fine Tracking</h2>
+                <button onclick="loadActiveCirculations()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center space-x-1.5 cursor-pointer">
+                    <i class="fa-solid fa-arrows-rotate"></i><span>Refresh Table</span>
+                </button>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-slate-200 text-sm">
+                    <thead class="bg-slate-50">
+                        <tr>
+                            <th class="px-4 py-3 text-left font-bold text-slate-500 text-xs">Circulation ID</th>
+                            <th class="px-4 py-3 text-left font-bold text-slate-500 text-xs">Student ID</th>
+                            <th class="px-4 py-3 text-left font-bold text-slate-500 text-xs">Resource Title</th>
+                            <th class="px-4 py-3 text-left font-bold text-slate-500 text-xs">Due Date</th>
+                            <th class="px-4 py-3 text-left font-bold text-slate-500 text-xs">Overdue Status</th>
+                            <th class="px-4 py-3 text-left font-bold text-slate-500 text-xs">Fine</th>
+                            <th class="px-4 py-3 text-center font-bold text-slate-500 text-xs">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="activeTableBody" class="divide-y divide-slate-100">
+                        <tr><td colspan="7" class="py-4 text-center text-slate-400">Loading active circulations...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Manual Entry Modal (Book Add) -->
+    <div id="manualEntryModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center hidden z-50">
+        <div class="bg-white rounded-3xl p-6 max-w-lg w-full mx-4 shadow-2xl relative space-y-4 max-h-[90vh] overflow-y-auto">
+            <button onclick="closeManualModal()" class="absolute top-5 right-5 text-slate-400 hover:text-slate-700 text-lg cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+            <div class="flex items-center space-x-3 border-b pb-3">
+                <div class="bg-indigo-100 text-indigo-600 p-3 rounded-2xl"><i class="fa-solid fa-pen-to-square text-xl"></i></div>
+                <div>
+                    <h3 class="text-lg font-bold text-slate-900">Add Book & Select Available Rack</h3>
+                    <p class="text-xs text-slate-500">Full racks are automatically locked</p>
+                </div>
+            </div>
+            <form id="addResourceForm" class="space-y-4" onsubmit="handleManualAddSubmit(event)">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase">Title</label>
+                    <input type="text" name="title" required class="mt-1 block w-full rounded-xl border border-slate-300 p-3 text-sm">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase">Category</label>
+                        <select name="category" class="mt-1 block w-full rounded-xl border border-slate-300 p-3 text-sm">
+                            <option value="PHYSICAL_BOOK">Physical Book</option>
+                            <option value="THESIS">Research Thesis (PDF)</option>
+                            <option value="LAB_MANUAL">Lab Manual</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase">Department</label>
+                        <input type="text" name="department" value="CSE" required class="mt-1 block w-full rounded-xl border border-slate-300 p-3 text-sm font-bold uppercase">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Select Available Rack</label>
+                    <select id="modalRackSelectDropdown" name="rack_location" class="w-full border border-slate-300 rounded-xl p-3 text-sm font-bold bg-indigo-50/50 text-indigo-900" required></select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase">Author / Guide Name</label>
+                    <input type="text" name="author_or_guide" required class="mt-1 block w-full rounded-xl border border-slate-300 p-3 text-sm">
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase">Total Copies</label>
+                        <input type="number" name="total_copies" value="3" min="1" required class="mt-1 block w-full rounded-xl border border-slate-300 p-3 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase">PDF URL (Optional)</label>
+                        <input type="text" name="pdf_url" placeholder="https://..." class="mt-1 block w-full rounded-xl border border-slate-300 p-3 text-sm font-mono">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase">Abstract / Summary</label>
+                    <textarea name="abstract" rows="2" placeholder="Brief abstract..." class="mt-1 block w-full rounded-xl border border-slate-300 p-3 text-sm"></textarea>
+                </div>
+
+                <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-xl text-sm transition shadow cursor-pointer">
+                    Add Resource & Assign Rack
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- CSV Bulk Upload Modal -->
+    <div id="csvModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center hidden z-50">
+        <div class="bg-white rounded-3xl p-6 max-w-md w-full mx-4 shadow-2xl relative space-y-4">
+            <button onclick="closeCsvModal()" class="absolute top-5 right-5 text-slate-400 hover:text-slate-700 text-lg cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+            <div class="flex items-center space-x-3 border-b pb-3">
+                <div class="bg-emerald-100 text-emerald-600 p-3 rounded-2xl"><i class="fa-solid fa-file-csv text-xl"></i></div>
+                <div>
+                    <h3 class="text-lg font-bold text-slate-900">Bulk Upload CSV File</h3>
+                    <p class="text-xs text-slate-500">Automatic availability & rack assignment</p>
+                </div>
+            </div>
+            <form id="csvUploadForm" onsubmit="handleCsvUploadSubmit(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Select CSV File</label>
+                    <input type="file" id="csvFileInput" accept=".csv" required class="w-full border rounded-xl p-3 text-xs bg-slate-50 font-medium">
+                </div>
+                <div class="bg-slate-50 border p-3 rounded-xl text-[11px] text-slate-600 space-y-1">
+                    <p class="font-bold">📄 CSV Format Guidelines:</p>
+                    <p>Columns required: <code>title</code>, <code>category</code>, <code>author_or_guide</code>, <code>department</code>, <code>rack_location</code>, <code>total_copies</code></p>
+                </div>
+                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl text-sm transition shadow cursor-pointer">
+                    Upload & Process Bulk Books
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add New Rack Modal -->
+    <div id="addRackModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center hidden z-50">
+        <div class="bg-white rounded-3xl p-6 max-w-sm w-full mx-4 shadow-2xl relative space-y-4">
+            <button onclick="closeAddRackModal()" class="absolute top-5 right-5 text-slate-400 hover:text-slate-700 text-lg cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+            <div class="flex items-center space-x-3 border-b pb-3">
+                <div class="bg-purple-100 text-purple-600 p-2.5 rounded-2xl"><i class="fa-solid fa-warehouse text-lg"></i></div>
+                <div><h3 class="text-lg font-bold text-slate-900">Add New Rack</h3><p class="text-xs text-slate-500">Configure department & limit</p></div>
+            </div>
+            <form onsubmit="handleAddNewRack(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Rack Code</label>
+                    <input type="text" id="newRackNameInput" placeholder="e.g. Rack D-1" required class="w-full border rounded-xl p-2.5 text-sm font-mono font-bold">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Department</label>
+                    <input type="text" id="newRackDeptInput" value="CSE" required class="w-full border rounded-xl p-2.5 text-sm font-bold uppercase">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Max Book Limit</label>
+                    <input type="number" id="newRackLimitInput" value="15" min="1" max="100" required class="w-full border rounded-xl p-2.5 text-sm font-bold">
+                </div>
+                <button type="submit" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-2.5 rounded-xl text-sm transition shadow cursor-pointer">
+                    Save Rack
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Inventory Catalog Modal -->
+    <div id="catalogModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center hidden z-50">
+        <div class="bg-white rounded-3xl p-6 max-w-5xl w-full mx-4 shadow-2xl relative space-y-6 max-h-[90vh] overflow-y-auto">
+            <button onclick="closeCatalogModal()" class="absolute top-5 right-5 text-slate-400 hover:text-slate-700 text-lg cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b pb-4 gap-4">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-900">Library Inventory Catalog Hub & Restock Control</h3>
+                    <p class="text-xs text-slate-500">Manage available book copies and restock out-of-stock items</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+                    <button onclick="openCatalogModal()" title="Refresh Catalog" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl text-xs font-bold transition flex items-center space-x-1.5 cursor-pointer">
+                        <i class="fa-solid fa-arrows-rotate"></i><span>Refresh</span>
+                    </button>
+                    <select id="modalCatalogCategoryFilter" onchange="renderModalCatalog()" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-700">
+                        <option value="ALL">📦 All Catalog Items</option>
+                        <option value="OUT_OF_STOCK">❌ Out of Stock Books</option>
+                        <option value="WAITING_LIST">📌 Waiting List Active</option>
+                        <option value="PHYSICAL_BOOK">📖 Physical Books</option>
+                        <option value="THESIS">📜 Research Thesis</option>
+                        <option value="LAB_MANUAL">🔬 Lab Manuals</option>
+                    </select>
+                    <input type="text" id="modalCatalogSearch" placeholder="Search catalog..." oninput="renderModalCatalog()" class="bg-slate-50 border border-slate-300 rounded-xl px-4 py-2 text-xs font-semibold">
+                </div>
+            </div>
+
+            <div id="modalCatalogGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <p class="text-xs text-slate-400 col-span-3 text-center py-6">Loading catalog...</p>
+            </div>
+            <button onclick="closeCatalogModal()" class="w-full bg-slate-900 text-white font-bold py-2.5 rounded-xl text-sm">Close</button>
+        </div>
+    </div>
+
+    <!-- Enhanced Analytics Modal with Visual Charts -->
+    <div id="analyticsModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center hidden z-50">
+        <div class="bg-white rounded-3xl p-6 max-w-5xl w-full mx-4 shadow-2xl relative space-y-6 max-h-[90vh] overflow-y-auto">
+            <button onclick="closeAnalyticsModal()" class="absolute top-5 right-5 text-slate-400 hover:text-slate-700 text-lg cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+            <div class="flex justify-between items-center border-b pb-3">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-900">Library Analytics & Visual Charts</h3>
+                    <p class="text-xs text-slate-500">Live graphical data representation</p>
+                </div>
+                <button onclick="loadAnalyticsData()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center space-x-1.5 cursor-pointer">
+                    <i class="fa-solid fa-arrows-rotate"></i><span>Refresh Charts</span>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-slate-50 p-4 rounded-2xl border space-y-3">
+                    <h4 class="font-bold text-xs text-slate-700 uppercase"><i class="fa-solid fa-chart-bar text-purple-600 mr-1"></i> Top Borrowed Books</h4>
+                    <div class="relative h-64"><canvas id="popularBooksChart"></canvas></div>
+                </div>
+
+                <div class="bg-slate-50 p-4 rounded-2xl border space-y-3">
+                    <h4 class="font-bold text-xs text-slate-700 uppercase"><i class="fa-solid fa-chart-pie text-blue-600 mr-1"></i> Department-wise Share</h4>
+                    <div class="relative h-64 flex justify-center"><canvas id="deptStatsChart"></canvas></div>
+                </div>
+            </div>
+
+            <div class="bg-slate-50 p-4 rounded-2xl border space-y-2">
+                <h4 class="font-bold text-xs text-slate-700 uppercase"><i class="fa-solid fa-triangle-exclamation text-amber-600 mr-1"></i> High Demand Out-of-Stock Resources</h4>
+                <div id="modalDemandList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 pt-1 text-xs text-slate-600">
+                    <span>Loading...</span>
+                </div>
+            </div>
+
+            <button onclick="closeAnalyticsModal()" class="w-full bg-slate-900 text-white font-bold py-2.5 rounded-xl text-sm">Close</button>
+        </div>
+    </div>
+
+    <!-- Return Verification Modal -->
+    <div id="returnConfirmModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center hidden z-50">
+        <div class="bg-white rounded-3xl p-6 max-w-md w-full mx-4 shadow-2xl relative space-y-4">
+            <button onclick="closeReturnModal()" class="absolute top-5 right-5 text-slate-400 hover:text-slate-700 text-lg cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+            <div id="returnModalHeaderIcon" class="mx-auto flex items-center justify-center h-14 w-14 rounded-full bg-emerald-100 text-emerald-600"><i class="fa-solid fa-rotate-left text-2xl"></i></div>
+            <h3 id="returnModalTitle" class="text-xl font-bold text-center text-slate-900">Return Verification</h3>
+            <div id="returnModalDetailsBox" class="bg-slate-50 p-4 rounded-2xl border text-xs space-y-2"></div>
+            <input type="hidden" id="pendingReturnCircId">
+            <button onclick="confirmAndExecuteReturn()" class="w-full bg-emerald-600 text-white font-bold py-3 rounded-xl text-sm">Confirm Return</button>
+        </div>
+    </div>
+
+    <!-- Fine Dues Modal -->
+    <div id="fineModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center hidden z-50">
+        <div class="bg-white rounded-3xl p-6 max-w-2xl w-full mx-4 shadow-2xl relative space-y-4">
+            <button onclick="closeFineModal()" class="absolute top-5 right-5 text-slate-400 hover:text-slate-700 text-lg cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+            <div class="flex justify-between items-center border-b pb-3">
+                <h3 class="text-lg font-bold text-slate-900">Students Pending Fines</h3>
+                <button onclick="openFineModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center space-x-1.5 cursor-pointer">
+                    <i class="fa-solid fa-arrows-rotate"></i><span>Refresh Dues</span>
+                </button>
+            </div>
+            <div class="max-h-80 overflow-y-auto">
+                <table class="min-w-full divide-y divide-slate-200 text-xs">
+                    <thead class="bg-slate-50"><tr><th class="px-3 py-2 text-left">Student ID</th><th class="px-3 py-2 text-left">Resource</th><th class="px-3 py-2 text-left">Days</th><th class="px-3 py-2 text-left">Fine</th></tr></thead>
+                    <tbody id="fineModalTableBody" class="divide-y divide-slate-100"><tr><td colspan="4" class="py-4 text-center text-slate-400">No dues.</td></tr></tbody>
+                </table>
+            </div>
+            <button onclick="closeFineModal()" class="w-full bg-slate-900 text-white font-bold py-2.5 rounded-xl text-sm">Close</button>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="successModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center hidden z-50">
+        <div class="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl text-center space-y-3">
+            <div class="mx-auto flex items-center justify-center h-14 w-14 rounded-full bg-emerald-100 text-emerald-600"><i class="fa-solid fa-circle-check text-2xl"></i></div>
+            <h3 class="text-xl font-bold text-slate-900">Success!</h3>
+            <p id="modalMessage" class="text-xs text-slate-500">Action completed.</p>
+            <button onclick="closeModal()" class="w-full bg-slate-900 text-white font-bold py-2.5 rounded-xl text-sm">Close</button>
+        </div>
+    </div>
+
+    <!-- JavaScript Engine -->
+    <script>
+        let allCatalogForSearch = [];
+        let activeCirculationsData = [];
+        let popularChartInstance = null;
+        let deptChartInstance = null;
+
+        let rackConfigs = {
+            "Rack A-1": { dept: "CSE", limit: 15 },
+            "Rack A-2": { dept: "CSE", limit: 15 },
+            "Rack B-1": { dept: "MATHEMATICS", limit: 20 },
+            "Rack B-2": { dept: "ECE", limit: 15 },
+            "Rack C-1": { dept: "AIDS", limit: 15 },
+            "Rack L-1": { dept: "GENERAL", limit: 25 }
+        };
+
+        window.addEventListener('DOMContentLoaded', () => {
+            let today = new Date();
+            let dueDay = new Date(today.getTime() + 14 * 24 * 60 * 60 * 1000);
+            let dueDateInput = document.getElementById('issueDueDateInput');
+            if (dueDateInput) {
+                dueDateInput.value = `${dueDay.getFullYear()}-${String(dueDay.getMonth() + 1).padStart(2, '0')}-${String(dueDay.getDate()).padStart(2, '0')}`;
+            }
+
+            refreshAllDashboardData();
+        });
+
+        function refreshAllDashboardData() {
+            loadCatalogAndDropdown();
+            loadActiveCirculations();
+        }
+
+        async function loadCatalogAndDropdown() {
+            try {
+                let res = await fetch('/api/resources/search');
+                let result = await res.json();
+                allCatalogForSearch = result.data || [];
+
+                let inStockBooks = allCatalogForSearch.filter(i => i.available_copies > 0);
+                renderDropdownOptions(inStockBooks);
+
+                renderRackOverviewBoard();
+            } catch (e) { console.error(e); }
+        }
+
+        function openAddRackModal() { document.getElementById('addRackModal').classList.remove('hidden'); }
+        function closeAddRackModal() { document.getElementById('addRackModal').classList.add('hidden'); }
+
+        function handleAddNewRack(e) {
+            e.preventDefault();
+            let newRack = document.getElementById('newRackNameInput').value.trim();
+            let newDept = document.getElementById('newRackDeptInput').value.trim().toUpperCase();
+            let newLimit = parseInt(document.getElementById('newRackLimitInput').value) || 15;
+
+            if (newRack && !rackConfigs[newRack]) {
+                rackConfigs[newRack] = { dept: newDept, limit: newLimit };
+                closeAddRackModal();
+                document.getElementById('newRackNameInput').value = '';
+                renderRackOverviewBoard();
+                document.getElementById('modalMessage').textContent = `New rack '${newRack}' added!`;
+                document.getElementById('successModal').classList.remove('hidden');
+            } else {
+                alert("Rack already exists or invalid!");
+            }
+        }
+
+        function deleteRack(rackName) {
+            if (confirm(`Are you sure you want to delete ${rackName}?`)) {
+                delete rackConfigs[rackName];
+                renderRackOverviewBoard();
+                document.getElementById('modalMessage').textContent = `${rackName} deleted successfully.`;
+                document.getElementById('successModal').classList.remove('hidden');
+            }
+        }
+
+        function renderRackOverviewBoard(searchQuery = "") {
+            let rackCounts = {};
+            Object.keys(rackConfigs).forEach(r => rackCounts[r] = 0);
+
+            allCatalogForSearch.forEach(i => {
+                let r = i.rack_location ? i.rack_location.trim() : "Rack A-1";
+                if (!rackCounts[r]) rackCounts[r] = 0;
+                rackCounts[r] += 1;
+            });
+
+            let container = document.getElementById('rackOverviewContainer');
+            container.innerHTML = '';
+
+            let filteredRacks = Object.keys(rackConfigs).filter(r =>
+                r.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                rackConfigs[r].dept.toLowerCase().includes(searchQuery.toLowerCase())
+            );
+
+            if (filteredRacks.length === 0) {
+                container.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">No matching racks found.</p>';
+                return;
+            }
+
+            filteredRacks.forEach(rack => {
+                let cfg = rackConfigs[rack];
+                let count = rackCounts[rack] || 0;
+                let isFull = count >= cfg.limit;
+
+                let card = document.createElement('div');
+                card.className = `p-3 rounded-xl border bg-slate-50 space-y-1.5 ${isFull ? 'border-rose-300 bg-rose-50/40' : 'border-slate-200'}`;
+                card.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <span class="font-bold text-xs font-mono text-slate-900">${rack}</span>
+                            <span class="ml-1.5 text-[9px] bg-purple-100 text-purple-700 font-bold px-1.5 py-0.5 rounded">${cfg.dept}</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <span class="text-[9px] font-bold px-2 py-0.5 rounded-full ${isFull ? 'bg-rose-600 text-white' : 'bg-emerald-600 text-white'}">${isFull ? 'FULL' : 'AVAILABLE'}</span>
+                            <button onclick="deleteRack('${rack}')" title="Delete Rack" class="text-slate-400 hover:text-rose-600 text-xs p-1 cursor-pointer"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-slate-600">Occupancy: <strong>${count} / ${cfg.limit}</strong> books</p>
+                    <div class="w-full bg-slate-200 rounded-full h-1">
+                        <div class="h-1 rounded-full ${isFull ? 'bg-rose-600' : 'bg-purple-600'}" style="width: ${Math.min((count / cfg.limit) * 100, 100)}%"></div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function filterRackOverview(query) {
+            renderRackOverviewBoard(query.trim());
+        }
+
+        function openManualModal() {
+            let rackCounts = {};
+            Object.keys(rackConfigs).forEach(r => rackCounts[r] = 0);
+            allCatalogForSearch.forEach(i => {
+                let r = i.rack_location ? i.rack_location.trim() : "Rack A-1";
+                if (!rackCounts[r]) rackCounts[r] = 0;
+                rackCounts[r] += 1;
+            });
+
+            let dropdown = document.getElementById('modalRackSelectDropdown');
+            dropdown.innerHTML = '';
+            let availableRacks = Object.keys(rackConfigs).filter(r => (rackCounts[r] || 0) < rackConfigs[r].limit);
+
+            if (availableRacks.length === 0) {
+                dropdown.innerHTML = '<option value="">❌ All Racks Are Full! Please Add New Rack</option>';
+            } else {
+                availableRacks.forEach(rack => {
+                    let cfg = rackConfigs[rack];
+                    let count = rackCounts[rack] || 0;
+                    let opt = document.createElement('option');
+                    opt.value = rack;
+                    opt.textContent = `${rack} (${cfg.dept}) - ${count}/${cfg.limit} Filled`;
+                    dropdown.appendChild(opt);
+                });
+            }
+            document.getElementById('manualEntryModal').classList.remove('hidden');
+        }
+
+        async function handleManualAddSubmit(e) {
+            e.preventDefault();
+            let form = e.target;
+            let formData = new FormData(form);
+            let selectedRack = formData.get('rack_location');
+
+            let rackCounts = {};
+            allCatalogForSearch.forEach(i => {
+                let r = i.rack_location ? i.rack_location.trim() : "Rack A-1";
+                rackCounts[r] = (rackCounts[r] || 0) + 1;
+            });
+
+            let cfg = rackConfigs[selectedRack];
+            if (cfg && (rackCounts[selectedRack] || 0) >= cfg.limit) {
+                alert(`❌ Error: ${selectedRack} is already full (Limit: ${cfg.limit}). Please choose another rack!`);
+                return;
+            }
+
+            let res = await fetch('/api/resources/add', { method: 'POST', body: formData });
+            let result = await res.json();
+            if (res.ok) {
+                closeManualModal();
+                document.getElementById('modalMessage').textContent = `Book added successfully to ${selectedRack}! QR ID: ${result.id}`;
+                document.getElementById('successModal').classList.remove('hidden');
+                form.reset();
+                refreshAllDashboardData();
+            } else {
+                alert(result.message || "Failed to add resource");
+            }
+        }
+
+        function openCsvModal() { document.getElementById('csvModal').classList.remove('hidden'); }
+        function closeCsvModal() { document.getElementById('csvModal').classList.add('hidden'); }
+
+        async function handleCsvUploadSubmit(e) {
+            e.preventDefault();
+            let fileInput = document.getElementById('csvFileInput');
+            if (!fileInput.files[0]) { alert("Please select a CSV file!"); return; }
+
+            let formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+
+            let res = await fetch('/api/resources/upload-csv', { method: 'POST', body: formData });
+            let result = await res.json();
+            if (res.ok && result.status === 'success') {
+                closeCsvModal();
+                document.getElementById('modalMessage').textContent = result.message;
+                document.getElementById('successModal').classList.remove('hidden');
+                fileInput.value = '';
+                refreshAllDashboardData();
+            } else {
+                alert(result.message || "CSV upload failed");
+            }
+        }
+
+        function renderDropdownOptions(items) {
+            let dropdown = document.getElementById('bookSelectDropdown');
+            dropdown.innerHTML = '<option value="">-- Select In-Stock Book --</option>';
+            items.forEach(i => {
+                let opt = document.createElement('option');
+                opt.value = i._id;
+                opt.textContent = `${i.title} [Available: ${i.available_copies} | Rack: ${i.rack_location}]`;
+                dropdown.appendChild(opt);
+            });
+        }
+
+        function filterIssueDropdown(query) {
+            let q = query.toLowerCase().trim();
+            let inStock = allCatalogForSearch.filter(i => i.available_copies > 0);
+            let filtered = inStock.filter(i => i.title.toLowerCase().includes(q) || i._id.toLowerCase().includes(q));
+            renderDropdownOptions(filtered);
+            if (filtered.length === 1) {
+                selectBookFromDropdown(filtered[0]._id);
+                document.getElementById('bookSelectDropdown').value = filtered[0]._id;
+            }
+        }
+
+        function selectBookFromDropdown(resId) {
+            let scanInput = document.getElementById('scanQrInput');
+            if (scanInput) scanInput.value = resId;
+        }
+
+        async function openCatalogModal() {
+            try {
+                let res = await fetch('/api/resources/search');
+                let result = await res.json();
+                allCatalogForSearch = result.data || [];
+            } catch (e) { console.error(e); }
+            renderModalCatalog();
+            document.getElementById('catalogModal').classList.remove('hidden');
+        }
+        function closeCatalogModal() { document.getElementById('catalogModal').classList.add('hidden'); }
+
+        function renderModalCatalog() {
+            let filterMode = document.getElementById('modalCatalogCategoryFilter').value;
+            let searchQuery = document.getElementById('modalCatalogSearch').value.toLowerCase().trim();
+            let grid = document.getElementById('modalCatalogGrid');
+
+            let filtered = allCatalogForSearch.filter(item => {
+                let waitlistCount = Number(item.waitlist_count || 0);
+                let hasWaitlist = Boolean(item.has_waitlist) || waitlistCount > 0;
+                let matchesFilter = true;
+                if (filterMode === 'OUT_OF_STOCK') {
+                    matchesFilter = Number(item.available_copies) === 0;
+                } else if (filterMode === 'WAITING_LIST') {
+                    matchesFilter = hasWaitlist;
+                } else if (filterMode !== 'ALL') {
+                    matchesFilter = item.category === filterMode;
+                }
+
+                let matchesSearch = searchQuery === '' ||
+                    (item.title && item.title.toLowerCase().includes(searchQuery)) ||
+                    (item.rack_location && item.rack_location.toLowerCase().includes(searchQuery));
+                return matchesFilter && matchesSearch;
+            });
+
+            if (filtered.length > 0) {
+                grid.innerHTML = '';
+                filtered.forEach(item => {
+                    let availCopies = Number(item.available_copies || 0);
+                    let isAvailable = availCopies > 0;
+                    let waitlistCount = Number(item.waitlist_count || 0);
+                    let hasWaitlist = Boolean(item.has_waitlist) || waitlistCount > 0;
+
+                    let card = document.createElement('div');
+                    card.className = "bg-slate-50 border p-4 rounded-2xl space-y-2 relative flex flex-col justify-between";
+
+                    let actionHtml = "";
+                    if (hasWaitlist) {
+                        actionHtml = `
+                            <div class="pt-2 border-t flex flex-col gap-1.5">
+                                <span class="text-rose-600 font-bold text-xs">📌 Waiting List Active (${waitlistCount}) | Avail: ${availCopies}</span>
+                                <div class="flex items-center gap-2">
+                                    <input type="number" id="restockCount_${item._id}" value="3" min="1" max="50" class="w-14 border rounded-lg p-1 text-xs font-bold text-center">
+                                    <button onclick="restockBook('${item._id}', true)" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer shadow">Restock & Notify (${waitlistCount})</button>
+                                </div>
+                            </div>
+                        `;
+                    } else if (!isAvailable) {
+                        actionHtml = `
+                            <div class="pt-2 border-t flex flex-col gap-1.5">
+                                <span class="text-amber-600 font-bold text-xs">⚠️ Out of Stock (No Waiting List)</span>
+                                <div class="flex items-center gap-2">
+                                    <input type="number" id="restockCount_${item._id}" value="3" min="1" max="50" class="w-14 border rounded-lg p-1 text-xs font-bold text-center">
+                                    <button onclick="restockBook('${item._id}', false)" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer shadow">Restock</button>
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        actionHtml = `
+                            <div class="pt-2 border-t flex items-center gap-2">
+                                <span class="text-emerald-600 font-bold text-xs">✅ In Stock</span>
+                                <input type="number" id="extraCopies_${item._id}" value="1" min="1" max="20" class="w-14 border rounded-lg p-1 text-xs font-bold text-center">
+                                <button onclick="addExtraCopies('${item._id}')" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white px-2.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer shadow">Add Copies</button>
+                            </div>
+                        `;
+                    }
+
+                    card.innerHTML = `
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between items-center"><span class="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-700">${item.category}</span><span class="text-[10px] bg-purple-100 text-purple-700 font-mono font-bold px-2 py-0.5 rounded">${item.rack_location}</span></div>
+                            <h4 class="font-bold text-slate-900 text-sm">${item.title}</h4>
+                            <p class="text-xs text-slate-500 font-mono">ID: ${item._id}</p>
+                            <div class="text-xs font-bold text-slate-700">Total: ${item.total_copies} | Avail: ${availCopies}</div>
+                        </div>
+                        ${actionHtml}
+                    `;
+                    grid.appendChild(card);
+                });
+            } else {
+                grid.innerHTML = '<p class="text-xs text-slate-400 col-span-3 text-center py-6">No matching catalog items found.</p>';
+            }
+        }
+
+        async function addExtraCopies(resId) {
+            let countInput = document.getElementById(`extraCopies_${resId}`);
+            let extraCopies = countInput ? parseInt(countInput.value) || 1 : 1;
+
+            let formData = new FormData();
+            formData.append('extra_copies', extraCopies);
+
+            let res = await fetch(`/api/resources/add-copies/${resId}`, { method: 'POST', body: formData });
+            let result = await res.json();
+            if (res.ok && result.status === 'success') {
+                document.getElementById('modalMessage').textContent = result.message;
+                document.getElementById('successModal').classList.remove('hidden');
+                await loadCatalogAndDropdown();
+                renderModalCatalog();
+            } else {
+                alert("Failed to add copies");
+            }
+        }
+
+        async function restockBook(resId, notifyFlag) {
+            let countInput = document.getElementById(`restockCount_${resId}`);
+            let additionalCopies = countInput ? parseInt(countInput.value) || 3 : 3;
+
+            let formData = new FormData();
+            formData.append('additional_copies', additionalCopies);
+            formData.append('notify', notifyFlag);
+
+            let res = await fetch(`/api/resources/restock/${resId}`, { method: 'POST', body: formData });
+            let result = await res.json();
+            if (res.ok && result.status === 'success') {
+                document.getElementById('modalMessage').textContent = result.message;
+                document.getElementById('successModal').classList.remove('hidden');
+                await loadCatalogAndDropdown();
+                renderModalCatalog();
+            } else {
+                alert("Restock failed");
+            }
+        }
+
+        async function loadAnalyticsData() {
+            try {
+                let res = await fetch('/api/analytics/dashboard');
+                let data = await res.json();
+
+                let popLabels = data.popular_books.map(b => b._id);
+                let popValues = data.popular_books.map(b => b.borrow_count);
+
+                if (popularChartInstance) popularChartInstance.destroy();
+                let ctxPop = document.getElementById('popularBooksChart').getContext('2d');
+                popularChartInstance = new Chart(ctxPop, {
+                    type: 'bar',
+                    data: {
+                        labels: popLabels,
+                        datasets: [{
+                            label: 'Borrow Count',
+                            data: popValues,
+                            backgroundColor: 'rgba(124, 58, 237, 0.7)',
+                            borderColor: 'rgb(124, 58, 237)',
+                            borderWidth: 1,
+                            borderRadius: 8
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+                });
+
+                let deptLabels = data.department_stats.map(d => d._id || 'CSE');
+                let deptValues = data.department_stats.map(d => d.total);
+
+                if (deptChartInstance) deptChartInstance.destroy();
+                let ctxDept = document.getElementById('deptStatsChart').getContext('2d');
+                deptChartInstance = new Chart(ctxDept, {
+                    type: 'doughnut',
+                    data: {
+                        labels: deptLabels,
+                        datasets: [{
+                            data: deptValues,
+                            backgroundColor: ['#7c3aed', '#3b82f6', '#10b981', '#f59e0b', '#ef4444']
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false }
+                });
+
+                let demandContainer = document.getElementById('modalDemandList');
+                demandContainer.innerHTML = data.demand_predictions.length ? '' : '<span>No high demand items.</span>';
+                data.demand_predictions.forEach(p => {
+                    demandContainer.innerHTML += `<div class="bg-white p-2 rounded-xl border font-bold text-slate-800">${p.title} <span class="block text-[10px] font-normal text-rose-600">Zero Copies Available</span></div>`;
+                });
+            } catch (e) { console.error(e); }
+        }
+
+        function openAnalyticsModal() {
+            loadAnalyticsData();
+            document.getElementById('analyticsModal').classList.remove('hidden');
+        }
+
+        async function loadActiveCirculations() {
+            let res = await fetch('/api/circulation/active');
+            let result = await res.json();
+            activeCirculationsData = result.data || [];
+            let tbody = document.getElementById('activeTableBody');
+
+            if (activeCirculationsData.length > 0) {
+                tbody.innerHTML = '';
+                activeCirculationsData.forEach(item => {
+                    let isOverdue = item.overdue_days > 0;
+                    let tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td class="px-4 py-3 font-mono text-xs text-slate-500">${item._id}</td>
+                        <td class="px-4 py-3 font-bold ${isOverdue ? 'text-rose-700 underline' : 'text-slate-800'}">${item.student_id}</td>
+                        <td class="px-4 py-3 text-slate-800 font-semibold">${item.resource_title}</td>
+                        <td class="px-4 py-3 text-slate-600">${new Date(item.due_date).toLocaleDateString()}</td>
+                        <td class="px-4 py-3 font-bold ${isOverdue ? 'text-rose-600' : 'text-emerald-600'}">${isOverdue ? `⚠️ ${item.overdue_days} Days Overdue` : '✅ On Track'}</td>
+                        <td class="px-4 py-3 font-extrabold ${isOverdue ? 'text-rose-600' : 'text-slate-400'}">₹${item.current_fine}</td>
+                        <td class="px-4 py-3 text-center"><button onclick="triggerReturnVerification('${item._id}')" class="bg-amber-500 text-white font-bold px-3 py-1.5 rounded-xl text-xs cursor-pointer">Return</button></td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            } else {
+                tbody.innerHTML = '<tr><td colspan="7" class="py-4 text-center text-slate-400">No active issues.</td></tr>';
+            }
+        }
+
+        function initiateReturnScan() {
+            let scanVal = document.getElementById('returnScanInput').value.trim();
+            let match = activeCirculationsData.find(i => i._id === scanVal || i.resource_id === scanVal);
+            if (match) { triggerReturnVerification(match._id); } else { alert("Circulation ID not found!"); }
+        }
+
+        function triggerReturnVerification(circId) {
+            let circ = activeCirculationsData.find(i => i._id === circId);
+            if (!circ) return;
+            document.getElementById('pendingReturnCircId').value = circ._id;
+            let detailsBox = document.getElementById('returnModalDetailsBox');
+            detailsBox.innerHTML = `<p><strong>Book:</strong> ${circ.resource_title}</p><p><strong>Student:</strong> ${circ.student_id}</p><p><strong>Fine:</strong> ₹${circ.current_fine}</p>`;
+            document.getElementById('returnConfirmModal').classList.remove('hidden');
+        }
+
+        async function confirmAndExecuteReturn() {
+            let circId = document.getElementById('pendingReturnCircId').value;
+            closeReturnModal();
+            let formData = new FormData();
+            formData.append('circulation_id', circId);
+            let res = await fetch('/api/circulation/return', { method: 'POST', body: formData });
+            let result = await res.json();
+            if (res.ok) {
+                document.getElementById('modalMessage').textContent = result.message;
+                document.getElementById('successModal').classList.remove('hidden');
+                refreshAllDashboardData();
+            }
+        }
+
+        document.getElementById('issueForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            let formData = new FormData(e.target);
+            let res = await fetch('/api/circulation/issue', { method: 'POST', body: formData });
+            let result = await res.json();
+            if (res.ok) {
+                document.getElementById('modalMessage').textContent = result.message;
+                document.getElementById('successModal').classList.remove('hidden');
+                e.target.reset();
+                document.getElementById('scanQrInput').value = '';
+                refreshAllDashboardData();
+            } else { alert(result.message); }
+        });
+
+        function closeManualModal() { document.getElementById('manualEntryModal').classList.add('hidden'); }
+        function closeAnalyticsModal() { document.getElementById('analyticsModal').classList.add('hidden'); }
+        function closeReturnModal() { document.getElementById('returnConfirmModal').classList.add('hidden'); }
+
+        function openFineModal() {
+            let tbody = document.getElementById('fineModalTableBody');
+            let fined = activeCirculationsData.filter(i => i.current_fine > 0);
+            tbody.innerHTML = fined.length ? '' : '<tr><td colspan="4" class="py-4 text-center text-slate-400">No dues.</td></tr>';
+            fined.forEach(i => { tbody.innerHTML += `<tr><td>${i.student_id}</td><td>${i.resource_title}</td><td>${i.overdue_days}d</td><td class="text-rose-600 font-bold">₹${i.current_fine}</td></tr>`; });
+            document.getElementById('fineModal').classList.remove('hidden');
+        }
+        function closeFineModal() { document.getElementById('fineModal').classList.add('hidden'); }
+        function closeModal() { document.getElementById('successModal').classList.add('hidden'); }
+    </script>
+</body>
+</html>

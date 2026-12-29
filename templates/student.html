@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - KLU Smart Library</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-slate-100 font-sans leading-normal tracking-normal text-slate-800 text-base">
+
+    <!-- Navbar -->
+    <nav class="bg-slate-900 text-white p-5 shadow-md sticky top-0 z-30">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="bg-blue-600 p-2.5 rounded-xl text-white">
+                    <i class="fa-solid fa-graduation-cap text-xl"></i>
+                </div>
+                <h1 class="text-xl font-extrabold tracking-wide">KLU Student Smart Portal</h1>
+            </div>
+            <div class="flex items-center space-x-3">
+                <span class="bg-slate-800 border border-slate-700 px-3.5 py-2 rounded-xl text-xs font-mono font-bold text-blue-300">
+                    ID: <span id="currentStudentId">{{ student_id }}</span>
+                </span>
+                <button onclick="openSwitchIdModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer">
+                    Switch ID
+                </button>
+                <a href="/" class="bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition flex items-center space-x-1.5">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto p-6">
+
+        <!-- TWO-COLUMN LAYOUT: Left Catalog Search | Right My Borrowed Books, Dues & Restock Notifications -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+            <!-- LEFT 7 COLS: Library Catalog & Search -->
+            <div class="lg:col-span-7 bg-white p-6 rounded-3xl shadow-sm border border-slate-200 space-y-5">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b pb-4 gap-3">
+                    <div>
+                        <h2 class="text-lg font-extrabold text-slate-900">Library Catalog & Search</h2>
+                        <p class="text-xs text-slate-500">Search books, theses, and lab manuals or join waiting list</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                        <select id="categoryFilter" onchange="searchCatalog()" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-700">
+                            <option value="ALL">All Categories</option>
+                            <option value="PHYSICAL_BOOK">Physical Books</option>
+                            <option value="THESIS">Research Thesis</option>
+                            <option value="LAB_MANUAL">Lab Manuals</option>
+                        </select>
+                        <input type="text" id="searchInput" placeholder="Search title, author, dept..." oninput="searchCatalog()" class="bg-slate-50 border border-slate-300 rounded-xl px-4 py-2 text-xs font-medium flex-1 sm:w-48">
+                        <button onclick="searchCatalog()" class="bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer">
+                            Search
+                        </button>
+                    </div>
+                </div>
+
+                <div id="catalogGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <p class="text-xs text-slate-400 col-span-2 text-center py-6">Loading catalog...</p>
+                </div>
+            </div>
+
+            <!-- RIGHT 5 COLS: Fixed / Sticky Right Panel (My Borrowed Books, Dues & Restock Notifications) -->
+            <div class="lg:col-span-5 space-y-6 lg:sticky lg:top-24">
+
+                <!-- Dues / Overdue Fine Card -->
+                <div id="fineBannerCard" class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200 space-y-3">
+                    <div class="flex justify-between items-center">
+                        <h2 class="text-base font-extrabold text-slate-900 flex items-center space-x-2">
+                            <i class="fa-solid fa-indian-rupee-sign text-amber-600"></i>
+                            <span>Dues & Overdue Fine</span>
+                        </h2>
+                        <span id="fineStatusBadge" class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700">CLEAR</span>
+                    </div>
+                    <div class="flex items-center justify-between bg-slate-50 border rounded-2xl p-4">
+                        <div>
+                            <p class="text-xs text-slate-500">Total Pending Fine (₹5 / overdue day)</p>
+                            <p id="totalFineAmount" class="text-2xl font-black text-slate-900 mt-0.5">₹0</p>
+                        </div>
+                        <button id="payFineBtn" onclick="payOnlineFine()" class="hidden bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs shadow transition cursor-pointer">
+                            Pay Online
+                        </button>
+                    </div>
+                </div>
+
+                <!-- My Borrowed Books Card -->
+                <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200 space-y-4">
+                    <div class="flex justify-between items-center border-b pb-3">
+                        <h2 class="text-base font-extrabold text-slate-900 flex items-center space-x-2">
+                            <i class="fa-solid fa-book-open text-blue-600"></i>
+                            <span>My Borrowed Books</span>
+                        </h2>
+                        <button onclick="loadStudentSummary()" title="Refresh Borrowings & Notifications" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer">
+                            <i class="fa-solid fa-arrows-rotate"></i>
+                        </button>
+                    </div>
+                    <div id="borrowedBooksList" class="space-y-3 max-h-72 overflow-y-auto pr-1">
+                        <p class="text-xs text-slate-400 text-center py-4">Loading borrowed books...</p>
+                    </div>
+                </div>
+
+                <!-- Restock & Notifications Card -->
+                <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200 space-y-4">
+                    <div class="flex justify-between items-center border-b pb-3">
+                        <h2 class="text-base font-extrabold text-slate-900 flex items-center space-x-2">
+                            <i class="fa-solid fa-bell text-purple-600"></i>
+                            <span>Restock & Notifications</span>
+                        </h2>
+                        <span id="notifCountBadge" class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-purple-100 text-purple-700">0 Alerts</span>
+                    </div>
+                    <div id="notificationsList" class="space-y-2.5 max-h-64 overflow-y-auto pr-1">
+                        <p class="text-xs text-slate-400 text-center py-4">No notifications yet.</p>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Switch Student ID Modal -->
+    <div id="switchIdModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center hidden z-50">
+        <div class="bg-white rounded-3xl p-6 max-w-sm w-full mx-4 shadow-2xl relative space-y-4">
+            <button onclick="closeSwitchIdModal()" class="absolute top-5 right-5 text-slate-400 hover:text-slate-700 text-lg cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+            <h3 class="text-lg font-bold text-slate-900">Switch Student ID</h3>
+            <form onsubmit="handleSwitchIdSubmit(event)" class="space-y-3">
+                <input type="text" id="newStudentIdInput" placeholder="e.g. STD102" required class="w-full border rounded-xl p-3 text-sm font-mono font-bold uppercase">
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl text-sm transition cursor-pointer">
+                    Load Student
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Feedback Popup Modal -->
+    <div id="feedbackModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center hidden z-50">
+        <div class="bg-white rounded-3xl p-6 max-w-md w-full mx-4 shadow-2xl text-center space-y-3">
+            <div id="feedbackIconBox" class="mx-auto flex items-center justify-center h-14 w-14 rounded-full bg-blue-100 text-blue-600">
+                <i class="fa-solid fa-circle-info text-2xl"></i>
+            </div>
+            <h3 id="feedbackTitle" class="text-xl font-bold text-slate-900">Notice</h3>
+            <p id="feedbackMessage" class="text-xs text-slate-600 leading-relaxed"></p>
+            <button onclick="closeFeedbackModal()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 rounded-xl text-sm cursor-pointer">
+                Close
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let currentStudentId = "{{ student_id }}";
+
+        window.addEventListener('DOMContentLoaded', () => {
+            searchCatalog();
+            loadStudentSummary();
+        });
+
+        function showPopup(title, message, isError = false) {
+            document.getElementById('feedbackTitle').textContent = title;
+            document.getElementById('feedbackMessage').textContent = message;
+            let iconBox = document.getElementById('feedbackIconBox');
+            if (isError) {
+                iconBox.className = "mx-auto flex items-center justify-center h-14 w-14 rounded-full bg-rose-100 text-rose-600";
+                iconBox.innerHTML = '<i class="fa-solid fa-circle-exclamation text-2xl"></i>';
+            } else {
+                iconBox.className = "mx-auto flex items-center justify-center h-14 w-14 rounded-full bg-emerald-100 text-emerald-600";
+                iconBox.innerHTML = '<i class="fa-solid fa-circle-check text-2xl"></i>';
+            }
+            document.getElementById('feedbackModal').classList.remove('hidden');
+        }
+
+        function closeFeedbackModal() {
+            document.getElementById('feedbackModal').classList.add('hidden');
+        }
+
+        function openSwitchIdModal() {
+            document.getElementById('newStudentIdInput').value = currentStudentId;
+            document.getElementById('switchIdModal').classList.remove('hidden');
+        }
+
+        function closeSwitchIdModal() {
+            document.getElementById('switchIdModal').classList.add('hidden');
+        }
+
+        function handleSwitchIdSubmit(e) {
+            e.preventDefault();
+            let newId = document.getElementById('newStudentIdInput').value.trim();
+            if (newId) {
+                currentStudentId = newId;
+                document.getElementById('currentStudentId').textContent = currentStudentId;
+                closeSwitchIdModal();
+                loadStudentSummary();
+            }
+        }
+
+        async function searchCatalog() {
+            let q = document.getElementById('searchInput').value.trim();
+            let category = document.getElementById('categoryFilter').value;
+            let grid = document.getElementById('catalogGrid');
+
+            try {
+                let res = await fetch(`/api/resources/search?q=${encodeURIComponent(q)}&category=${encodeURIComponent(category)}`);
+                let result = await res.json();
+                let items = result.data || [];
+
+                if (items.length === 0) {
+                    grid.innerHTML = '<p class="text-xs text-slate-400 col-span-2 text-center py-6">No matching resources found.</p>';
+                    return;
+                }
+
+                grid.innerHTML = '';
+                items.forEach(item => {
+                    let avail = Number(item.available_copies || 0);
+                    let inStock = avail > 0;
+                    let card = document.createElement('div');
+                    card.className = "bg-slate-50 border border-slate-200 p-4 rounded-2xl flex flex-col justify-between space-y-3";
+                    card.innerHTML = `
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between items-center">
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-700">${item.category}</span>
+                                <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-purple-100 text-purple-700">${item.rack_location}</span>
+                            </div>
+                            <h3 class="font-bold text-slate-900 text-sm">${item.title}</h3>
+                            <p class="text-xs text-slate-500">${item.author_or_guide || ''} • ${item.department || ''}</p>
+                            <p class="text-xs font-bold ${inStock ? 'text-emerald-600' : 'text-rose-600'}">
+                                ${inStock ? `Available: ${avail} / ${item.total_copies}` : 'Out of Stock'}
+                            </p>
+                        </div>
+                        <div>
+                            ${inStock
+                                ? `<span class="inline-block text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl">Ready for Issue at Desk</span>`
+                                : `<button onclick="joinWaitlist('${item._id}')" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-2 px-3 rounded-xl text-xs transition cursor-pointer">Join Waiting List</button>`
+                            }
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function joinWaitlist(resourceId) {
+            let formData = new FormData();
+            formData.append('student_id', currentStudentId);
+            formData.append('resource_id', resourceId);
+
+            let res = await fetch('/api/waitlist/join', { method: 'POST', body: formData });
+            let result = await res.json();
+            if (res.ok && result.status === 'success') {
+                showPopup("Waiting List Joined", result.message, false);
+            } else {
+                showPopup("Waiting List", result.message || "Could not join waiting list.", true);
+            }
+        }
+
+        async function loadStudentSummary() {
+            try {
+                let res = await fetch(`/api/student/summary/${encodeURIComponent(currentStudentId)}`);
+                let data = await res.json();
+                let borrowings = data.borrowings || [];
+                let notifications = data.notifications || [];
+
+                // Dues / Fines calculation
+                let totalFine = 0;
+                borrowings.forEach(b => {
+                    totalFine += Number(b.estimated_fine || 0);
+                });
+
+                document.getElementById('totalFineAmount').textContent = `₹${totalFine}`;
+                let fineBadge = document.getElementById('fineStatusBadge');
+                let payBtn = document.getElementById('payFineBtn');
+
+                if (totalFine > 0) {
+                    fineBadge.textContent = "OVERDUE DUE";
+                    fineBadge.className = "text-[10px] font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700";
+                    payBtn.classList.remove('hidden');
+                } else {
+                    fineBadge.textContent = "CLEAR";
+                    fineBadge.className = "text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700";
+                    payBtn.classList.add('hidden');
+                }
+
+                // My Borrowed Books list
+                let borrowedContainer = document.getElementById('borrowedBooksList');
+                if (borrowings.length === 0) {
+                    borrowedContainer.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">No active borrowed books.</p>';
+                } else {
+                    borrowedContainer.innerHTML = '';
+                    borrowings.forEach(b => {
+                        let isOverdue = Number(b.overdue_days || 0) > 0;
+                        let dueStr = b.due_date ? new Date(b.due_date).toLocaleDateString() : 'N/A';
+                        let card = document.createElement('div');
+                        card.className = `p-3.5 rounded-2xl border space-y-1 ${isOverdue ? 'bg-rose-50/50 border-rose-200' : 'bg-slate-50 border-slate-200'}`;
+                        card.innerHTML = `
+                            <div class="flex justify-between items-start gap-2">
+                                <h4 class="font-bold text-xs text-slate-900">${b.resource_title}</h4>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded shrink-0 ${isOverdue ? 'bg-rose-600 text-white' : 'bg-blue-100 text-blue-700'}">
+                                    ${isOverdue ? `${b.overdue_days}d Overdue` : 'Active'}
+                                </span>
+                            </div>
+                            <p class="text-[11px] text-slate-600">Due Date: <span class="font-mono font-bold">${dueStr}</span></p>
+                            <p class="text-[11px] font-bold ${isOverdue ? 'text-rose-600' : 'text-slate-500'}">Fine Due: ₹${Number(b.estimated_fine || 0)}</p>
+                        `;
+                        borrowedContainer.appendChild(card);
+                    });
+                }
+
+                // Restock & Notifications list
+                let notifContainer = document.getElementById('notificationsList');
+                document.getElementById('notifCountBadge').textContent = `${notifications.length} Alerts`;
+                if (notifications.length === 0) {
+                    notifContainer.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">No restock notifications yet.</p>';
+                } else {
+                    notifContainer.innerHTML = '';
+                    notifications.forEach(n => {
+                        let timeStr = n.created_at ? new Date(n.created_at).toLocaleString() : '';
+                        let card = document.createElement('div');
+                        card.className = "p-3 rounded-2xl bg-purple-50/60 border border-purple-200 space-y-1";
+                        card.innerHTML = `
+                            <p class="text-xs font-semibold text-slate-800">${n.message}</p>
+                            <p class="text-[10px] text-slate-400 font-mono">${timeStr}</p>
+                        `;
+                        notifContainer.appendChild(card);
+                    });
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function payOnlineFine() {
+            let formData = new FormData();
+            formData.append('student_id', currentStudentId);
+
+            let res = await fetch('/api/student/pay-fine', { method: 'POST', body: formData });
+            let result = await res.json();
+            if (res.ok && result.status === 'success') {
+                showPopup("Fine Paid", result.message, false);
+                loadStudentSummary();
+            } else {
+                showPopup("Payment Failed", result.message || "Could not process fine payment.", true);
+            }
+        }
+    </script>
+</body>
+</html>
